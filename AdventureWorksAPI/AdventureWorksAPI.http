@@ -1,0 +1,6 @@
+@AdventureWorksAPI_HostAddress = http://localhost:5181
+
+GET {{AdventureWorksAPI_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
