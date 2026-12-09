@@ -1,4 +1,5 @@
 using AdventureWorksAPI;
+using AdventureWorksAPI.MappingProfiles;
 using AdventureWorksAPI.Repository;
 using CorrelationId;
 using CorrelationId.DependencyInjection;
@@ -22,24 +23,17 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 
 builder.Logging.ClearProviders();
-builder.Logging.AddSerilog();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-
-builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
-var env = builder.Environment;
-builder.Configuration.AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true);
 
 var config = builder.Configuration;
 string connectionString = config.GetConnectionString("DefaultConnection") ??
-    throw new InvalidOperationException("Connection string 'AppDbContext' not found.");
+    throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("AppDbContext")));
+    options.UseSqlServer(connectionString));
 
-builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddDefaultCorrelationId(o =>
@@ -49,6 +43,11 @@ builder.Services.AddDefaultCorrelationId(o =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Add AutoMapper
+builder.Services.AddAutoMapper(
+    cfg => { },
+    typeof(ProductProfile)
+);
 
 var app = builder.Build();
 
@@ -57,8 +56,6 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-
-    app.MapOpenApi();
 }
 else
 {
@@ -66,7 +63,6 @@ else
 }
 
 
-app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseCorrelationId();
