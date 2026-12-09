@@ -192,10 +192,6 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<WorkOrderRouting> WorkOrderRoutings { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server=.\\SQLEXPRESS;Database=AdventureWorks2025;Trusted_Connection=True; Encrypt=False");
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
@@ -957,9 +953,9 @@ public partial class AppDbContext : DbContext
 
             entity.ToTable("JobCandidate", "HumanResources", tb => tb.HasComment("Résumés submitted to Human Resources by job applicants."));
 
-            entity.HasIndex(e => e.Resume, "IX_JobCandidate_Resume")
-                .HasAnnotation("SqlServer:FullTextCatalog", "AW2025FullTextCatalog")
-                .HasAnnotation("SqlServer:FullTextIndex", "PK_JobCandidate_JobCandidateID");
+            //entity.HasIndex(e => e.Resume, "IX_JobCandidate_Resume")
+            //    .HasAnnotation("SqlServer:FullTextCatalog", "AW2025FullTextCatalog")
+            //    .HasAnnotation("SqlServer:FullTextIndex", "PK_JobCandidate_JobCandidateID");
 
             entity.HasIndex(e => e.BusinessEntityId, "IX_JobCandidate_BusinessEntityID");
 
@@ -2890,7 +2886,7 @@ public partial class AppDbContext : DbContext
                 .HasNoKey()
                 .ToView("vProductAndDescription", "Production");
 
-            entity.HasIndex(e => new { e.CultureId, e.ProductId }, null)
+            entity.HasIndex(e => new { e.CultureId, e.ProductId })
                 .IsUnique()
                 .IsClustered();
 
@@ -3017,7 +3013,7 @@ public partial class AppDbContext : DbContext
                 .HasNoKey()
                 .ToView("vStateProvinceCountryRegion", "Person");
 
-            entity.HasIndex(e => new { e.StateProvinceId, e.CountryRegionCode }, null)
+            entity.HasIndex(e => new { e.StateProvinceId, e.CountryRegionCode })
                 .IsUnique()
                 .IsClustered();
 
