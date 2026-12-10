@@ -94,5 +94,43 @@ namespace AdventureWorksAPI.Controllers
                 productResponseDto
             );
         }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateProduct(int id, [FromBody] UpdateProductDto dto)
+        {
+            var product = await _unitOfWork.Products.GetByIdAsync(id);
+
+            if (product == null)
+                return NotFound();
+
+            if (await _unitOfWork.Products.ExistsAsync(p => p.Name == dto.Name && p.ProductId != id))
+            {
+                return Conflict(new
+                {
+                    message = "A product with the same name already exists."
+                });
+            }
+            if (await _unitOfWork.Products.ExistsAsync(p => p.ProductNumber == dto.ProductNumber && p.ProductId != id))
+            {
+                return Conflict(new
+                {
+                    message = "A product with the same product number already exists."
+                });
+            }
+            _mapper.Map(dto, product);
+            await _unitOfWork.SaveChangesAsync();
+            return NoContent();
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteProduct(int id)
+        {
+            var product = await _unitOfWork.Products.GetByIdAsync(id);
+            if (product == null)
+                return NotFound();
+            _unitOfWork.Products.Delete(product);
+            await _unitOfWork.SaveChangesAsync();
+            return NoContent();
+        }
     }
 }
